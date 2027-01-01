@@ -1216,3 +1216,149 @@ paragraphs: [
                 }
             }
 
+/* Carga de voces en español */
+            function loadVoices() {
+                if (!synth) return;
+                const allVoices = synth.getVoices() || [];
+                spanishVoices = allVoices.filter(v => (v.lang || '').toLowerCase().startsWith('es'));
+
+                const previousValue = state.voiceURI || els.voiceSelect.value;
+                els.voiceSelect.innerHTML = '';
+
+                if (spanishVoices.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Voz del sistema (ES)';
+                    els.voiceSelect.appendChild(opt);
+                    return;
+                }
+
+                spanishVoices.forEach(voice => {
+                    const opt = document.createElement('option');
+                    opt.value = voice.voiceURI;
+                    opt.textContent = `${voice.name} (${voice.lang})`;
+                    els.voiceSelect.appendChild(opt);
+                });
+
+                const match = spanishVoices.find(v => v.voiceURI === previousValue);
+                if (match) {
+                    els.voiceSelect.value = match.voiceURI;
+                    state.voiceURI = match.voiceURI;
+                } else {
+                    els.voiceSelect.value = spanishVoices[0].voiceURI;
+                    state.voiceURI = spanishVoices[0].voiceURI;
+                }
+            }
+
+            /* Limpiar texto para una lectura más natural */
+            function cleanTextForSpeech(text) {
+                return text
+                    .replace(/\*/g, '')
+                    .replace(/@/g, 'o')
+                    .replace(/\n+/g, '. ');
+            }
+
+            /* Detener síntesis */
+            function stopSpeech() {
+                speechToken++;
+                if (synth) {
+                    synth.cancel();
+                }
+                state.isPlaying = false;
+                state.isPaused = false;
+                updatePlayIcons();
+            }
+
+            /* Reproducir el párrafo actual */
+            function speakCurrentParagraph() {
+                if (!synth) {
+                    showToast('Tu navegador no soporta lectura en voz alta.');
+                    return;
+                }
+
+                if (state.view === 'cover') {
+                    openChapter(0, 0, false);
+                }
+
+                const token = ++speechToken;
+                synth.cancel();
+
+                const ch = chapters[state.chapterIndex];
+                const rawText = ch.paragraphs[state.paragraphIndex];
+                const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(rawText));
+                utterance.lang = 'es-ES';
+                utterance.rate = state.rate;
+
+                if (state.voiceURI) {
+                    const chosen = spanishVoices.find(v => v.voiceURI === state.voiceURI);
+                    if (chosen) utterance.voice = chosen;
+                }
+
+                utterance.onstart = () => {
+                    if (token !== speechToken) return;
+                    state.isPlaying = true;
+                    state.isPaused = false;
+                    updatePlayIcons();
+                    highlightActiveParagraph(true);
+                };
+
+                utterance.onend = () => {
+                    if (token !== speechToken) return;
+                    advanceToNext(true);
+                };
+
+                utterance.onerror = () => {
+                    if (token !== speechToken) return;
+                    state.isPlaying = false;
+                    state.isPaused = false;
+                    updatePlayIcons();
+                };
+
+                state.isPlaying = true;
+                state.isPaused = false;
+                updatePlayIcons();
+                highlightActiveParagraph(true);
+                saveState();
+
+                synth.speak(utterance);
+            }
+
+            /* Avanzar al siguiente párrafo o capítulo */
+            function advanceToNext(autoSpeak) {
+                const ch = chapters[state.chapterIndex];
+                if (state.paragraphIndex < ch.paragraphs.length - 1) {
+                    state.paragraphIndex++;
+                    saveState();
+                    if (autoSpeak) {
+                        speakCurrentParagraph();
+                    } else {
+                        highlightActiveParagraph(true);
+                    }
+                } else if (state.chapterIndex < chapters.length - 1) {
+                    openChapter(state.chapterIndex + 1, 0, autoSpeak);
+                } else {
+                    stopSpeech();
+                    showToast('Has llegado al final de Mi herencia.');
+                }
+            }
+
+            /* Retroceder al párrafo o capítulo anterior */
+            function stepBackward() {
+                if (state.view === 'cover') {
+                    openChapter(0, 0, false);
+                    return;
+                }
+                if (state.paragraphIndex > 0) {
+                    state.paragraphIndex--;
+                    saveState();
+                    if (state.isPlaying) {
+                        speakCurrentParagraph();
+                    } else {
+                        highlightActiveParagraph(true);
+                    }
+                } else if (state.chapterIndex > 0) {
+                    const prevChIdx = state.chapterIndex - 1;
+                    const lastP = chapters[prevChIdx].paragraphs.length - 1;
+                    openChapter(prevChIdx, lastP, state.isPlaying);
+                }
+            }
