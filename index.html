@@ -1362,3 +1362,124 @@ paragraphs: [
                     openChapter(prevChIdx, lastP, state.isPlaying);
                 }
             }
+
+/* Alternar Play / Pause */
+            function togglePlayPause() {
+                if (!synth) {
+                    showToast('Tu navegador no soporta lectura en voz alta.');
+                    return;
+                }
+                if (state.view === 'cover') {
+                    openChapter(0, 0, true);
+                    return;
+                }
+                if (state.isPlaying && !state.isPaused) {
+                    synth.pause();
+                    state.isPaused = true;
+                    updatePlayIcons();
+                } else if (state.isPlaying && state.isPaused) {
+                    synth.resume();
+                    state.isPaused = false;
+                    updatePlayIcons();
+                } else {
+                    speakCurrentParagraph();
+                }
+            }
+
+            /* Controles del menú lateral */
+            function openDrawer() {
+                els.chapterDrawer.classList.add('open');
+                els.drawerOverlay.classList.add('open');
+            }
+
+            function closeDrawer() {
+                els.chapterDrawer.classList.remove('open');
+                els.drawerOverlay.classList.remove('open');
+            }
+
+            /* Eventos */
+            els.menuBtn.addEventListener('click', openDrawer);
+            els.closeDrawerBtn.addEventListener('click', closeDrawer);
+            els.drawerOverlay.addEventListener('click', closeDrawer);
+            els.homeBtn.addEventListener('click', openCover);
+
+            els.fontDecBtn.addEventListener('click', () => {
+                if (state.fontSize > 14) {
+                    state.fontSize -= 2;
+                    applyFontSize();
+                    showToast(`Tamaño de letra: ${state.fontSize}px`);
+                }
+            });
+
+            els.fontIncBtn.addEventListener('click', () => {
+                if (state.fontSize < 28) {
+                    state.fontSize += 2;
+                    applyFontSize();
+                    showToast(`Tamaño de letra: ${state.fontSize}px`);
+                }
+            });
+
+            els.startListenBtn.addEventListener('click', () => openChapter(0, 0, true));
+            els.startReadBtn.addEventListener('click', () => openChapter(0, 0, false));
+            els.resumeBtn.addEventListener('click', () => openChapter(state.chapterIndex, state.paragraphIndex, false));
+
+            els.prevChapterBtn.addEventListener('click', () => {
+                if (state.chapterIndex > 0) {
+                    openChapter(state.chapterIndex - 1, 0, state.isPlaying);
+                }
+            });
+
+            els.nextChapterBtn.addEventListener('click', () => {
+                if (state.chapterIndex < chapters.length - 1) {
+                    openChapter(state.chapterIndex + 1, 0, state.isPlaying);
+                }
+            });
+
+            els.playPauseBtn.addEventListener('click', togglePlayPause);
+            els.stopBtn.addEventListener('click', () => {
+                stopSpeech();
+                showToast('Lectura detenida');
+            });
+            els.prevParaBtn.addEventListener('click', stepBackward);
+            els.nextParaBtn.addEventListener('click', () => advanceToNext(state.isPlaying));
+
+            els.rateSelect.addEventListener('change', (e) => {
+                state.rate = parseFloat(e.target.value) || 1;
+                saveState();
+                showToast(`Velocidad: ${state.rate}x`);
+                if (state.isPlaying && !state.isPaused) {
+                    speakCurrentParagraph();
+                }
+            });
+
+            els.voiceSelect.addEventListener('change', (e) => {
+                state.voiceURI = e.target.value;
+                saveState();
+                if (state.isPlaying && !state.isPaused) {
+                    speakCurrentParagraph();
+                }
+            });
+
+            /* Inicialización */
+            const hasSavedProgress = loadState();
+            applyFontSize();
+            renderChapterList();
+
+            if (hasSavedProgress) {
+                const ch = chapters[state.chapterIndex];
+                els.resumeBtn.textContent = `Continuar: ${ch.label}`;
+                els.resumeBtn.classList.remove('hidden');
+            }
+
+            if (synth) {
+                loadVoices();
+                if (typeof synth.onvoiceschanged !== 'undefined') {
+                    synth.onvoiceschanged = loadVoices;
+                }
+            } else {
+                showToast('Web Speech API no disponible en este navegador.');
+            }
+        })();
+    </script>
+</body>
+</html>
