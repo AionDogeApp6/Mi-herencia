@@ -1067,3 +1067,152 @@ paragraphs: [
                 }
             }
 
+/* Notificación breve */
+            let toastTimer = null;
+            function showToast(msg) {
+                els.statusToast.textContent = msg;
+                els.statusToast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    els.statusToast.classList.remove('show');
+                }, 2200);
+            }
+
+            /* Actualizar tamaño de fuente */
+            function applyFontSize() {
+                document.documentElement.style.setProperty('--reader-font-size', state.fontSize + 'px');
+                saveState();
+            }
+
+            /* Actualizar barra de progreso */
+            function updateProgress() {
+                if (state.view === 'cover') {
+                    els.progressBar.style.width = '0%';
+                    return;
+                }
+                const current = getGlobalParagraphOffset(state.chapterIndex, state.paragraphIndex);
+                const pct = Math.min(100, Math.round((current / totalParagraphs) * 100));
+                els.progressBar.style.width = pct + '%';
+            }
+
+            /* Actualizar ícono Play/Pause */
+            function updatePlayIcons() {
+                if (state.isPlaying && !state.isPaused) {
+                    els.playIcon.classList.add('hidden');
+                    els.pauseIcon.classList.remove('hidden');
+                } else {
+                    els.playIcon.classList.remove('hidden');
+                    els.pauseIcon.classList.add('hidden');
+                }
+            }
+
+            /* Renderizar índice lateral */
+            function renderChapterList() {
+                els.chapterList.innerHTML = '';
+                chapters.forEach((ch, idx) => {
+                    const li = document.createElement('li');
+                    const btn = document.createElement('button');
+                    btn.className = 'chapter-item' + (state.view === 'chapter' && idx === state.chapterIndex ? ' active' : '');
+                    btn.innerHTML = `
+                        <span class="ch-num">${ch.label}</span>
+                        <span class="ch-name">${ch.title}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        closeDrawer();
+                        openChapter(idx, 0, state.isPlaying);
+                    });
+                    li.appendChild(btn);
+                    els.chapterList.appendChild(li);
+                });
+            }
+
+            /* Resaltar párrafo activo y hacer scroll suave */
+            function highlightActiveParagraph(shouldScroll = true) {
+                const nodes = els.paragraphList.querySelectorAll('.reader-paragraph');
+                nodes.forEach((el, idx) => {
+                    if (idx === state.paragraphIndex) {
+                        el.classList.add('active');
+                        if (shouldScroll) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    } else {
+                        el.classList.remove('active');
+                    }
+                });
+                updateProgress();
+            }
+
+            /* Abrir vista de portada */
+            function openCover() {
+                stopSpeech();
+                state.view = 'cover';
+                els.coverView.classList.remove('hidden');
+                els.chapterView.classList.add('hidden');
+                els.headerSubtitle.textContent = 'Portada y Dedicatoria';
+                if (state.chapterIndex > 0 || state.paragraphIndex > 0) {
+                    const ch = chapters[state.chapterIndex];
+                    els.resumeBtn.textContent = `Continuar: ${ch.label}`;
+                    els.resumeBtn.classList.remove('hidden');
+                }
+                renderChapterList();
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            /* Abrir un capítulo */
+            function openChapter(chIdx, pIdx = 0, autoPlay = false) {
+                if (chIdx < 0 || chIdx >= chapters.length) return;
+                state.view = 'chapter';
+                state.chapterIndex = chIdx;
+                state.paragraphIndex = Math.max(0, Math.min(pIdx, chapters[chIdx].paragraphs.length - 1));
+                saveState();
+
+                const ch = chapters[chIdx];
+                els.coverView.classList.add('hidden');
+                els.chapterView.classList.remove('hidden');
+                els.headerSubtitle.textContent = `${ch.label}: ${ch.title}`;
+                els.chapterEyebrow.textContent = ch.label;
+                els.chapterTitle.textContent = ch.title;
+
+                els.paragraphList.innerHTML = '';
+                ch.paragraphs.forEach((text, idx) => {
+                    const p = document.createElement('p');
+                    p.className = 'reader-paragraph' + (idx === state.paragraphIndex ? ' active' : '');
+                    p.textContent = text;
+                    p.addEventListener('click', () => {
+                        state.paragraphIndex = idx;
+                        saveState();
+                        highlightActiveParagraph(true);
+                        speakCurrentParagraph();
+                    });
+                    els.paragraphList.appendChild(p);
+                });
+
+                /* Botones Anterior / Siguiente capítulo */
+                if (chIdx > 0) {
+                    els.prevChapterBtn.disabled = false;
+                    els.prevChapterTitle.textContent = chapters[chIdx - 1].title;
+                } else {
+                    els.prevChapterBtn.disabled = true;
+                    els.prevChapterTitle.textContent = 'Inicio';
+                }
+
+                if (chIdx < chapters.length - 1) {
+                    els.nextChapterBtn.disabled = false;
+                    els.nextChapterTitle.textContent = chapters[chIdx + 1].title;
+                } else {
+                    els.nextChapterBtn.disabled = true;
+                    els.nextChapterTitle.textContent = 'Final';
+                }
+
+                renderChapterList();
+                updateProgress();
+
+                if (autoPlay) {
+                    speakCurrentParagraph();
+                } else {
+                    highlightActiveParagraph(pIdx > 0);
+                    if (pIdx === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+
