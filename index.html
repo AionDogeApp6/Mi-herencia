@@ -764,3 +764,110 @@
             </nav>
         </section>
     </main>
+
+<!-- Reproductor de audio fijo inferior -->
+    <footer class="audio-player" aria-label="Controles de audiolibro">
+        <div class="player-inner">
+            <div class="player-controls-row">
+                <button class="ctrl-btn" id="prevParaBtn" aria-label="Párrafo anterior" title="Párrafo anterior">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="4" y="5" width="3" height="14" rx="1"></rect>
+                        <polygon points="19,5 9,12 19,19"></polygon>
+                    </svg>
+                </button>
+
+                <button class="ctrl-btn play-main" id="playPauseBtn" aria-label="Reproducir o pausar" title="Reproducir / Pausar">
+                    <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6,4 20,12 6,20"></polygon>
+                    </svg>
+                    <svg id="pauseIcon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                </button>
+
+                <button class="ctrl-btn" id="stopBtn" aria-label="Detener lectura" title="Detener">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                    </svg>
+                </button>
+
+                <button class="ctrl-btn" id="nextParaBtn" aria-label="Siguiente párrafo" title="Siguiente párrafo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5,5 15,12 5,19"></polygon>
+                        <rect x="17" y="5" width="3" height="14" rx="1"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="player-settings-row">
+                <div class="select-group">
+                    <label for="rateSelect">Velocidad</label>
+                    <select id="rateSelect" class="player-select" aria-label="Velocidad de lectura">
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                    </select>
+                </div>
+
+                <div class="select-group voice-group">
+                    <label for="voiceSelect">Voz</label>
+                    <select id="voiceSelect" class="player-select voice-select" aria-label="Seleccionar voz en español">
+                        <option value="">Voz predeterminada (ES)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* Contenido completo exacto de "Mi herencia" */
+            const chapters = [
+                {
+                    label: "Inicio",
+                    title: "Dedicatoria",
+                    paragraphs: [
+                        "A mi amada, mi ancla y puerto seguro en la tormenta: gracias por sostenerme cuando el cuerpo flaqueaba y por hacer de nuestro hogar un refugio.",
+                        "A mis hijos —Nervis, Josué, Sara y Ángel—, este libro nació en una noche límite, con la vida pendiendo de un hilo, pensando en cómo dejarles una brújula cuando creí no alcanzar a despedirme. Hoy que sigo aquí, este legado ya no es solo una advertencia: es una promesa.",
+                        "A mis nietos y nietas, y en especial a mi primogénita, luz que abrió este camino: que crezcan sabiendo que el amor verdadero no se finge, se demuestra en gestos, en hechos y en la paz que dejas a tu paso.",
+                        "Con todo lo que soy,\nNervis Enrique Tovar Pérez"
+                    ]
+                },
+                {
+                    label: "Capítulo 1",
+                    title: "La Herencia",
+                    paragraphs: [
+                        "Aquí está mi herencia, disfrútenla o véndanla; no son más que simples letras, que describen la existencia.",
+                        "Son hermosas islas que esconden tesoros; que obligatoriamente tienen que buscar; a menos que desestimen a este viejo y menosprecien su Isla de paz.",
+                        "Quien me escucha, ama la vida; sus días serán junto a manantial; próspero será su camino; seguro podrá al pobre ayudar.",
+                        "Lo que te doy hoy es más valioso que el oro y que todo lo material. Aunque lo material es importante, debes saber cómo equilibrar.",
+                        "El materialismo rige en el mundo; su filosofía está en el pensamiento. No dejes que su brillo te encandile; un ciego no mira lejos."
+                    ]
+                },
+                {
+                    label: "Capítulo 2",
+                    title: "El Tiempo, la Acción y el Carácter",
+                    paragraphs: [
+                        "Levántate al rayar el alba, si fuera posible gánale al sol. Vive el presente con visión al mañana y las necesidades futuras, resuélvelas hoy.",
+                        "Tienes todo para triunfar; lucha por lo que quieres, puedes transformar tu realidad; escribe lo que deseas, y búscalo.",
+                        "No te detengas hasta alcanzarlo, aunque tengas contra y oposición. Si te esfuerzas hoy, comerás mañana, del dulce fruto de tu carácter.",
+                        "El carácter no llega solo; lo trae la tempestad que atribula. Pero cree, ninguna tormenta dura para siempre; el fruto, después de ella, será recordado en la eternidad.",
+                        "No gastes tu tiempo en cosas bobas. Recuerda que se va y no vuelve; adminístralo bien, y el resultado de tu vida será justo, tal como lo has de planear.",
+                        "No riegues la semilla al azar, ni le grites tus planes al viento; pero haz un plan de vida y no permitas que nada ni nadie te desenfoque; eso te incluye.",
+                        "Eres lo que haces, por eso, si algo no te gusta y quieres cambiarlo, puedes hacerlo. No le des ese poder a nadie más.",
+                        "Eres el jinete de tu vida; tú le das la dirección. Elige bien, no estés a la deriva; por eso te insisto en tu plan de acción.",
+                        "No le temas al progreso; ten deseo de superación. No busques ser mejor que alguien que no seas tú.",
+                        "No le temas a nada; y si sientes vergüenza, la cual es un tipo de temor, recuerda la razón que te lleva a enfrentar dicha vergüenza.",
+                        "Sé valiente. La valentía no es la ausencia del miedo; es no permitir que el miedo te detenga. No seas tímido ante la vida; la mayor arma contra el temor es el amor. Él te dará la fuerza, te hará ver las razones, que te ayudarán a superar tus propias limitaciones.",
+                        "Si sientes fobia ante las masas, asegura tus argumentos, y estarás seguro en lo que has de hacer o hablar.",
+                        "Aprende a decir que no. No te comprometas para estar en dos lugares diferentes al mismo tiempo; a alguien tienes que decirle que no, y si no lo haces, le haces un nudo a tu alma.",
+                        "Administra tu tiempo de tal forma que sepas cuándo no comprometerte. Y si administras así tus finanzas, serás próspero y dueño de tu vida."
+                    ]
+                },
+                {
+                    label: "Capítulo 3",
+                    title: "Influencia de Pensamiento y Verdad",
