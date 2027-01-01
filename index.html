@@ -957,3 +957,113 @@ paragraphs: [
                 }
             ];
 
+/* Clave de almacenamiento local para persistencia offline */
+            const STORAGE_KEY = 'mi_herencia_audiobook_state_v1';
+
+            /* Estado de la aplicación */
+            const state = {
+                view: 'cover', // 'cover' | 'chapter'
+                chapterIndex: 0,
+                paragraphIndex: 0,
+                fontSize: 19,
+                rate: 1,
+                voiceURI: '',
+                isPlaying: false,
+                isPaused: false
+            };
+
+            let spanishVoices = [];
+            let speechToken = 0; // Evita colisiones entre eventos onend al cambiar rápido
+            const synth = window.speechSynthesis || null;
+
+            /* Referencias al DOM */
+            const els = {
+                progressBar: document.getElementById('progressBar'),
+                headerSubtitle: document.getElementById('headerSubtitle'),
+                menuBtn: document.getElementById('menuBtn'),
+                homeBtn: document.getElementById('homeBtn'),
+                fontDecBtn: document.getElementById('fontDecBtn'),
+                fontIncBtn: document.getElementById('fontIncBtn'),
+                drawerOverlay: document.getElementById('drawerOverlay'),
+                chapterDrawer: document.getElementById('chapterDrawer'),
+                closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+                chapterList: document.getElementById('chapterList'),
+                statusToast: document.getElementById('statusToast'),
+                coverView: document.getElementById('coverView'),
+                startListenBtn: document.getElementById('startListenBtn'),
+                startReadBtn: document.getElementById('startReadBtn'),
+                resumeBtn: document.getElementById('resumeBtn'),
+                chapterView: document.getElementById('chapterView'),
+                chapterEyebrow: document.getElementById('chapterEyebrow'),
+                chapterTitle: document.getElementById('chapterTitle'),
+                paragraphList: document.getElementById('paragraphList'),
+                prevChapterBtn: document.getElementById('prevChapterBtn'),
+                nextChapterBtn: document.getElementById('nextChapterBtn'),
+                prevChapterTitle: document.getElementById('prevChapterTitle'),
+                nextChapterTitle: document.getElementById('nextChapterTitle'),
+                prevParaBtn: document.getElementById('prevParaBtn'),
+                playPauseBtn: document.getElementById('playPauseBtn'),
+                playIcon: document.getElementById('playIcon'),
+                pauseIcon: document.getElementById('pauseIcon'),
+                stopBtn: document.getElementById('stopBtn'),
+                nextParaBtn: document.getElementById('nextParaBtn'),
+                rateSelect: document.getElementById('rateSelect'),
+                voiceSelect: document.getElementById('voiceSelect')
+            };
+
+            /* Total de párrafos para calcular la barra de progreso global */
+            const totalParagraphs = chapters.reduce((acc, ch) => acc + ch.paragraphs.length, 0);
+
+            function getGlobalParagraphOffset(chIdx, pIdx) {
+                let count = 0;
+                for (let i = 0; i < chIdx; i++) {
+                    count += chapters[i].paragraphs.length;
+                }
+                return count + pIdx + 1;
+            }
+
+            /* Guardar y cargar estado desde localStorage */
+            function saveState() {
+                try {
+                    const data = {
+                        chapterIndex: state.chapterIndex,
+                        paragraphIndex: state.paragraphIndex,
+                        fontSize: state.fontSize,
+                        rate: state.rate,
+                        voiceURI: state.voiceURI
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                } catch (e) {
+                    // Ignorar si localStorage no está disponible
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    if (typeof data.chapterIndex === 'number' && chapters[data.chapterIndex]) {
+                        state.chapterIndex = data.chapterIndex;
+                    }
+                    if (typeof data.paragraphIndex === 'number' &&
+                        data.paragraphIndex >= 0 &&
+                        data.paragraphIndex < chapters[state.chapterIndex].paragraphs.length) {
+                        state.paragraphIndex = data.paragraphIndex;
+                    }
+                    if (typeof data.fontSize === 'number') {
+                        state.fontSize = Math.min(28, Math.max(14, data.fontSize));
+                    }
+                    if (typeof data.rate === 'number') {
+                        state.rate = data.rate;
+                        els.rateSelect.value = String(data.rate);
+                    }
+                    if (typeof data.voiceURI === 'string') {
+                        state.voiceURI = data.voiceURI;
+                    }
+                    return (state.chapterIndex > 0 || state.paragraphIndex > 0);
+                } catch (e) {
+                    return false;
+                }
+            }
+
