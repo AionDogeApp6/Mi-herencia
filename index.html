@@ -653,3 +653,114 @@
 </head>
 <body>
 
+<!-- Barra de progreso de lectura -->
+    <div class="progress-bar-container" aria-hidden="true">
+        <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <!-- Encabezado principal -->
+    <header class="app-header">
+        <div class="header-left">
+            <button class="icon-btn" id="menuBtn" aria-label="Abrir índice de capítulos" title="Capítulos">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <button class="icon-btn" id="homeBtn" aria-label="Ir a la portada" title="Portada">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="header-title">
+            <h1>Mi herencia</h1>
+            <span id="headerSubtitle">Portada y Dedicatoria</span>
+        </div>
+
+        <div class="header-right">
+            <button class="icon-btn font-btn" id="fontDecBtn" aria-label="Reducir tamaño de fuente" title="Reducir letra">A-</button>
+            <button class="icon-btn font-btn" id="fontIncBtn" aria-label="Aumentar tamaño de fuente" title="Aumentar letra">A+</button>
+        </div>
+    </header>
+
+    <!-- Menú lateral de capítulos -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <aside class="drawer" id="chapterDrawer" aria-label="Índice de capítulos">
+        <div class="drawer-header">
+            <div>
+                <h2>Mi herencia</h2>
+                <p>Nervis Enrique Tovar Pérez</p>
+            </div>
+            <button class="icon-btn" id="closeDrawerBtn" aria-label="Cerrar índice">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <ul class="chapter-list" id="chapterList"></ul>
+        <div class="drawer-footer">
+            Audiolibro interactivo · Offline
+        </div>
+    </aside>
+
+    <!-- Mensaje flotante de estado -->
+    <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
+    <!-- Contenido principal -->
+    <main class="reader-main">
+        <!-- Vista de Portada -->
+        <section class="cover-view" id="coverView">
+            <div class="cover-badge">Audiolibro · Legado Familiar</div>
+            <h2 class="cover-title">Mi herencia</h2>
+            <div class="cover-divider"></div>
+            <p class="cover-author">por Nervis Enrique Tovar Pérez</p>
+
+            <div class="cover-card">
+                <p>A mi amada, mi ancla y puerto seguro en la tormenta: gracias por sostenerme cuando el cuerpo flaqueaba y por hacer de nuestro hogar un refugio.</p>
+                <p>A mis hijos —Nervis, Josué, Sara y Ángel—, este libro nació en una noche límite, con la vida pendiendo de un hilo, pensando en cómo dejarles una brújula cuando creí no alcanzar a despedirme. Hoy que sigo aquí, este legado ya no es solo una advertencia: es una promesa.</p>
+                <p>A mis nietos y nietas, y en especial a mi primogénita, luz que abrió este camino: que crezcan sabiendo que el amor verdadero no se finge, se demuestra en gestos, en hechos y en la paz que dejas a tu paso.</p>
+                <p>Con todo lo que soy,<br>Nervis Enrique Tovar Pérez</p>
+            </div>
+
+            <div class="cover-actions">
+                <button class="btn-primary" id="startListenBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5,3 19,12 5,21"></polygon>
+                    </svg>
+                    Escuchar desde el inicio
+                </button>
+                <button class="btn-secondary" id="startReadBtn">
+                    Comenzar a leer
+                </button>
+                <button class="btn-secondary hidden" id="resumeBtn">
+                    Continuar donde lo dejaste
+                </button>
+            </div>
+        </section>
+
+        <!-- Vista de Lectura de Capítulos -->
+        <section class="chapter-view hidden" id="chapterView">
+            <div class="chapter-header">
+                <div class="chapter-eyebrow" id="chapterEyebrow"></div>
+                <h2 class="chapter-title" id="chapterTitle"></h2>
+            </div>
+
+            <div class="paragraph-list" id="paragraphList"></div>
+
+            <nav class="chapter-nav" aria-label="Navegación entre capítulos">
+                <button class="nav-btn prev" id="prevChapterBtn">
+                    <span class="nav-label">← Anterior</span>
+                    <span class="nav-title" id="prevChapterTitle">—</span>
+                </button>
+                <button class="nav-btn next" id="nextChapterBtn">
+                    <span class="nav-label">Siguiente →</span>
+                    <span class="nav-title" id="nextChapterTitle">—</span>
+                </button>
+            </nav>
+        </section>
+    </main>
