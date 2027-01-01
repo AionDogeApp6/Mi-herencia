@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d0d11">
+    <title>Mi herencia — Nervis Enrique Tovar Pérez</title>
+    <style>
+        /* Variables de diseño: Modo oscuro elegante de alto contraste */
+        :root {
+            --bg-primary: #0d0d11;
+            --bg-secondary: #14141a;
+            --bg-elevated: #1c1c24;
+            --text-primary: #f3efe6;
+            --text-secondary: #b0aba0;
+            --text-muted: #78746c;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --accent-soft: rgba(245, 158, 11, 0.14);
+            --accent-border: rgba(245, 158, 11, 0.45);
+            --border-subtle: rgba(243, 239, 230, 0.08);
+            --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --reader-font-size: 19px;
+            --player-height: 128px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Barra de progreso superior fija */
+        .progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            z-index: 120;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #d97706, var(--accent));
+            transition: width 0.35s ease;
+        }
+
+        /* Encabezado fijo */
+        .app-header {
+            position: fixed;
+            top: 3px;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: rgba(13, 13, 17, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            font-size: 16px;
+        }
+
+        .icon-btn:hover, .icon-btn:active {
+            background: var(--bg-elevated);
+            border-color: var(--border-subtle);
+            color: var(--accent);
+        }
+
+        .font-btn {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 0 10px;
+            width: auto;
+        }
+
+        .header-title {
+            text-align: center;
+            overflow: hidden;
+            padding: 0 6px;
+        }
+
+        .header-title h1 {
+            font-family: var(--font-serif);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.02em;
+        }
+
+        .header-title span {
+            display: block;
+            font-size: 11px;
+            color: var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Menú lateral / Índice de capítulos */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: min(86vw, 340px);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-subtle);
+            z-index: 160;
+            transform: translateX(-100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 20px 18px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .drawer-header h2 {
+            font-family: var(--font-serif);
+            font-size: 20px;
+            color: var(--accent);
+            margin-bottom: 2px;
+        }
+
+        .drawer-header p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .chapter-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 10px;
+            list-style: none;
+        }
+
+        .chapter-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            padding: 14px 12px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .chapter-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .chapter-item.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+        }
+
+        .chapter-item .ch-num {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .chapter-item .ch-name {
+            font-family: var(--font-serif);
+            font-size: 15px;
+            line-height: 1.3;
+        }
+
